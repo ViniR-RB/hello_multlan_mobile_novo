@@ -1,50 +1,42 @@
 name: hello_multlan
 description: "A new Flutter project."
 
-publish_to: 'none' 
-
+publish_to: 'none'
 
 version: 1.0.0+1
 
 environment:
   sdk: ^3.8.1
 
-
 dependencies:
-  flutter:
-    sdk: flutter
-
-
   cupertino_icons: ^1.0.8
   envied: ^1.2.0
-
+  flutter:
+    sdk: flutter
+  flutter_localization: ^0.3.3
   flutter_riverpod: ^3.0.0-dev.17
+  flutter_secure_storage: ^9.2.4
   riverpod_annotation: ^3.0.0-dev.17
 
 dev_dependencies:
+  build_runner: ^2.7.0
+  custom_lint: ^0.8.0
+  envied_generator: ^1.2.0
+
+  flutter_lints: ^5.0.0
   flutter_test:
     sdk: flutter
 
- 
-  flutter_lints: ^5.0.0
-  envied_generator: ^1.2.0
-  build_runner: ^2.7.0
-
   riverpod_generator: ^3.0.0-dev.17
-  custom_lint: ^0.8.0
   riverpod_lint: ^3.0.0-dev.17
-
 
 flutter:
 
-
+  generate: true
   uses-material-design: true
-
   # assets:
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
-
-
   # fonts:
   #   - family: Schyler
   #     fonts:
@@ -57,4 +49,3 @@ flutter:
   #       - asset: fonts/TrajanPro_Bold.ttf
   #         weight: 700
   #
-

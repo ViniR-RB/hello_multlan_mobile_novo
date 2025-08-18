@@ -1,6 +1,7 @@
 class AppException implements Exception {
-  final String message;
+  final String code;
+  final String? message;
   final StackTrace? stackTrace;
 
-  AppException(this.message, [this.stackTrace]);
+  AppException(this.code, [this.stackTrace, this.message]);
 }
