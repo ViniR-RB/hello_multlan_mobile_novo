@@ -3,5 +3,5 @@
   "networkError": "Sem conexão com a internet.",
   "invalidCredentials": "Usuário ou senha inválidos.",
   "unknownError": "Algo deu errado.",
-  "local_storage_not_found_key": "A chave não foi encontrada no armazenamento local."
+  "localStorageNotFoundKey": "A chave não foi encontrada no armazenamento local."
 }

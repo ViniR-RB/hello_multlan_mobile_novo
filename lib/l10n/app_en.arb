@@ -3,5 +3,5 @@
   "networkError": "networkError",
   "invalidCredentials": "invalidCredentials",
   "unknownError": "unknownError",
-  "local_storage_not_found_key": "The key was not found in local storage."
+  "localStorageNotFoundKey": "The key was not found in local storage."
 }
