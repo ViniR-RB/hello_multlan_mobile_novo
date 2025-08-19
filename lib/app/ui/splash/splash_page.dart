@@ -1,11 +1,51 @@
-import 'package:flutter/material.dart';
-import 'package:hello_multlan/app/core/config/enviroment.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hello_multlan/app/ui/splash/commands/check_user_logged_command.dart';
+import 'package:hello_multlan/app/ui/splash/splash_page_controller.dart';
 
-class SplashPage extends StatelessWidget {
+class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
 
   @override
+  ConsumerState<ConsumerStatefulWidget> createState() => _SplashPageState();
+}
+
+class _SplashPageState extends ConsumerState<SplashPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(splashPageControllerProvider).checkLoginAndRedirect();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(body: Center(child: Text(Enviroment.apiUrl)));
+    ref.listen(checkUserLoggedCommandProvider, (_, next) {
+      next.whenOrNull(
+        error: (error, stackTrace) {
+          if (context.mounted) {
+            Navigator.of(
+              context,
+            ).pushNamedAndRemoveUntil("/login", (route) => false);
+          }
+        },
+        data: (hasLoggedUser) {
+          final path = switch (hasLoggedUser) {
+            true => '/home',
+            false => '/login',
+            _ => '/login',
+          };
+
+          if (path.isNotEmpty && context.mounted) {
+            Navigator.of(
+              context,
+            ).pushNamedAndRemoveUntil(path, (route) => false);
+          }
+        },
+      );
+    });
+
+    return Container();
   }
 }
