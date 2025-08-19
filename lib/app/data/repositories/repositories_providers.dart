@@ -1,5 +1,8 @@
 import 'package:hello_multlan/app/data/repositories/auth/auth_repository_impl.dart';
 import 'package:hello_multlan/app/data/repositories/auth/i_auth_repository.dart';
+import 'package:hello_multlan/app/data/repositories/geo_locator/geo_locator_repository_impl.dart';
+import 'package:hello_multlan/app/data/repositories/geo_locator/i_geo_locator_repository.dart';
+import 'package:hello_multlan/app/data/services/geo_locator/geo_locator_service_impl.dart';
 import 'package:hello_multlan/app/data/services/services_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -13,6 +16,15 @@ IAuthRepository authRepository(Ref ref) {
     ),
     authService: ref.read(
       authServiceProvider,
+    ),
+  );
+}
+
+@riverpod
+IGeoLocatorRepository geoLocatorRepository(Ref ref) {
+  return GeoLocatorRepositoryImpl(
+    geoLocatorService: ref.read(
+      geoLocatorServiceProvider,
     ),
   );
 }

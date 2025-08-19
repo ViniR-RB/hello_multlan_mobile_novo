@@ -14,6 +14,8 @@ sealed class ErrorTranslator {
         return l10n.localStorageNotFoundKey;
       case "unauthorized":
         return l10n.unauthorized;
+      case "location_service_disabled":
+        return l10n.locationServiceDisabled;
       default:
         return l10n.unknownError;
     }
