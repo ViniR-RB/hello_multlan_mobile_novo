@@ -23,7 +23,8 @@ final class AuthInterceptor extends Interceptor {
     final RequestOptions(:headers, :extra) = options;
     const authHeaderKey = "Authorization";
     headers.remove(authHeaderKey);
-    if (extra case {"DIO_AUTH_KEY": true}) {
+
+    if (extra.containsKey('DIO_AUTH_KEY')) {
       final localStorageService = _ref.read<ILocalStorageService>(
         localStorageServiceProvider,
       );
