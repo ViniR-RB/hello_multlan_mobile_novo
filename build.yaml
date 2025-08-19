@@ -9,4 +9,7 @@ targets:
         options:
           field_rename: snake
         generate_for:
-          - lib/data/**/*.dart
+          - lib/app/data/**/*.dart
+      retrofit_generator:
+        generate_for:
+          - lib/app/data/**/*.dart
