@@ -22,7 +22,8 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   @override
   Widget build(BuildContext context) {
     ref.listen(checkUserLoggedCommandProvider, (_, next) {
-      next.whenOrNull(
+      next.when(
+        loading: () => null,
         error: (error, stackTrace) {
           if (context.mounted) {
             Navigator.of(
@@ -31,8 +32,12 @@ class _SplashPageState extends ConsumerState<SplashPage> {
           }
         },
         data: (hasLoggedUser) {
+          if (hasLoggedUser == null) {
+            return;
+          }
+
           final path = switch (hasLoggedUser) {
-            true => '/home',
+            true => '/box/hub',
             false => '/login',
             _ => '/login',
           };

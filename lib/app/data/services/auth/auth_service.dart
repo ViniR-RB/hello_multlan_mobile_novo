@@ -1,4 +1,4 @@
-import 'package:dio/dio.dart';
+import 'package:dio/dio.dart' hide Headers;
 import 'package:hello_multlan/app/data/repositories/auth/models/auth_tokens.dart';
 import 'package:hello_multlan/app/data/repositories/auth/models/user_model.dart';
 import 'package:retrofit/error_logger.dart';
@@ -21,6 +21,8 @@ abstract class AuthService {
   });
 
   @GET("/api/auth/me")
-  @Header("DIO_AUTH_KEY")
+  @Headers(<String, dynamic>{
+    'DIO_AUTH_KEY': true,
+  })
   Future<UserModel> getMe();
 }

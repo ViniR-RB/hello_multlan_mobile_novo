@@ -25,7 +25,7 @@ class RestClient extends DioForNative {
   }
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 RestClient restClient(Ref ref) {
   return RestClient(ref: ref);
 }

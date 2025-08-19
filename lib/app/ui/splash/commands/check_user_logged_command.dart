@@ -1,3 +1,4 @@
+import 'package:hello_multlan/app/core/extensions/async_result_either.dart';
 import 'package:hello_multlan/app/data/repositories/auth/i_auth_repository.dart';
 import 'package:hello_multlan/app/data/repositories/repositories_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -15,12 +16,16 @@ class CheckUserLoggedCommand extends _$CheckUserLoggedCommand {
 
     state = AsyncLoading();
 
-    final result = await repository.userLogged();
+    final result = await repository.userLogged().map((_) async {
+      await repository.getMe().map((_) async {
+        if (!ref.mounted) return;
+        state = AsyncData(true);
+      });
+    });
 
-    result.onSuccess((isLogged) {
-      if (ref.mounted) {
-        state = AsyncData(isLogged);
-      }
+    result.onFailure((error) {
+      if (!ref.mounted) return;
+      state = AsyncError(error, StackTrace.current);
     });
   }
 }
