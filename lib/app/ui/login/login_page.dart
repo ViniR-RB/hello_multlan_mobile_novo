@@ -45,9 +45,9 @@ class _LoginPageState extends ConsumerState<LoginPage> with LoaderMessage {
             showSuccessSnackBar(
               SuccessTranslator.translate(context, "successInLogin"),
             );
-            // Navigator.of(
-            //   context,
-            // ).pushNamedAndRemoveUntil("/box/hub", (route) => false);
+            Navigator.of(
+              context,
+            ).pushNamedAndRemoveUntil("/box/hub", (route) => false);
           },
           loading: () => showLoader(),
           error: (error, stackStrace) {
