@@ -1,7 +1,9 @@
 {
   "@@locale": "pt",
   "networkError": "Sem conexão com a internet.",
-  "invalidCredentials": "Usuário ou senha inválidos.",
+  "invalidCredentials": "E-mail ou senha inválidos.",
   "unknownError": "Algo deu errado.",
-  "localStorageNotFoundKey": "A chave não foi encontrada no armazenamento local."
+  "localStorageNotFoundKey": "A chave não foi encontrada no armazenamento local.",
+  "unauthorized": "Usuário não autorizado.",
+  "successInLogin": "Login realizado com sucesso."
 }

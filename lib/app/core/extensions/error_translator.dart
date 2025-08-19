@@ -12,6 +12,8 @@ sealed class ErrorTranslator {
         return l10n.invalidCredentials;
       case "local_storage_not_found_key":
         return l10n.localStorageNotFoundKey;
+      case "unauthorized":
+        return l10n.unauthorized;
       default:
         return l10n.unknownError;
     }
