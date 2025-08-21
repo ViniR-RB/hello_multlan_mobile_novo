@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hello_multlan/app/ui/splash/commands/check_user_logged_command.dart';
 import 'package:hello_multlan/app/ui/splash/splash_page_controller.dart';
@@ -51,6 +51,10 @@ class _SplashPageState extends ConsumerState<SplashPage> {
       );
     });
 
-    return Container();
+    return Scaffold(
+      body: Center(
+        child: Text("Splash Page"),
+      ),
+    );
   }
 }

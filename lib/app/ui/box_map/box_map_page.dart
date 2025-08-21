@@ -3,7 +3,9 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hello_multlan/app/core/exceptions/app_exception.dart';
 import 'package:hello_multlan/app/core/extensions/error_translator.dart';
+import 'package:hello_multlan/app/data/repositories/geo_locator/models/latitude_longitude_model.dart';
 import 'package:hello_multlan/app/ui/box_map/box_map_controller.dart';
+import 'package:hello_multlan/app/ui/box_map/commands/get_all_boxes_command.dart';
 import 'package:hello_multlan/app/ui/box_map/commands/get_user_location_command.dart';
 import 'package:hello_multlan/app/ui/core/utils/loader_message.dart';
 import 'package:latlong2/latlong.dart';
@@ -19,9 +21,11 @@ class _BoxMapPageState extends ConsumerState<BoxMapPage> with LoaderMessage {
   @override
   void initState() {
     super.initState();
+    // ✅ Manter postFrameCallback apenas para inicialização
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final controller = ref.read(boxMapControllerProvider);
-      controller.watchUserLocation();
+      ref.read(boxMapControllerProvider)
+        ..watchUserLocation()
+        ..getAllBoxes();
     });
   }
 
@@ -29,12 +33,35 @@ class _BoxMapPageState extends ConsumerState<BoxMapPage> with LoaderMessage {
   Widget build(BuildContext context) {
     final controller = ref.read(boxMapControllerProvider);
 
+    ref.listen<AsyncValue<LatitudeLongitudeModel?>>(
+      getUserLocationCommandProvider,
+      (previous, next) {
+        next.whenOrNull(
+          loading: () => {
+            if (context.mounted) {showLoader()},
+          },
+          data: (location) {
+            if (location != null) {
+              hiddenLoader();
+              controller.moveToLocation(
+                location.latitude,
+                location.longitude,
+              );
+            }
+          },
+          error: (error, stackStrace) {
+            hiddenLoader();
+            if (error is AppException) {
+              showErrorSnackBar(
+                ErrorTranslator.translate(context, error),
+              );
+            }
+          },
+        );
+      },
+    );
+
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        mini: true,
-        onPressed: () {},
-        child: const Icon(Icons.my_location),
-      ),
       body: Stack(
         children: [
           FlutterMap(
@@ -53,6 +80,55 @@ class _BoxMapPageState extends ConsumerState<BoxMapPage> with LoaderMessage {
 
               Consumer(
                 builder: (context, ref, child) {
+                  final boxesState = ref.watch(getAllBoxesCommandProvider);
+
+                  return boxesState.maybeWhen(
+                    data: (boxes) {
+                      if (boxes == null || boxes.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+
+                      return MarkerLayer(
+                        markers: boxes.map((box) {
+                          return Marker(
+                            point: LatLng(
+                              double.parse(box.latitude),
+                              double.parse(box.longitude),
+                            ),
+                            width: 40,
+                            height: 40,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.red,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.red.withAlpha(128),
+                                    blurRadius: 10,
+                                    spreadRadius: 2,
+                                  ),
+                                ],
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2,
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.location_on,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      );
+                    },
+                    orElse: () => const SizedBox.shrink(), // Para loading/error
+                  );
+                },
+              ),
+              Consumer(
+                builder: (context, ref, child) {
                   final locationState = ref.watch(
                     getUserLocationCommandProvider,
                   );
@@ -61,37 +137,30 @@ class _BoxMapPageState extends ConsumerState<BoxMapPage> with LoaderMessage {
                     loading: () => const SizedBox.shrink(),
                     error: (err, _) {
                       WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted) {
-                          if (err is AppException) {
-                            showErrorSnackBar(
-                              ErrorTranslator.translate(context, err),
-                            );
-                          } else {
-                            showErrorSnackBar("Erro ao obter localização");
-                          }
+                        if (err is AppException) {
+                          showErrorSnackBar(
+                            ErrorTranslator.translate(context, err),
+                          );
+                        } else {
+                          showErrorSnackBar("Erro ao obter localização");
                         }
                       });
                       return const SizedBox.shrink();
                     },
-                    data: (latLong) {
-                      if (latLong == null) {
+                    data: (location) {
+                      if (location == null) {
                         return const SizedBox.shrink();
                       }
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted) {
-                          controller.moveToLocation(
-                            latLong.latitude,
-                            latLong.longitude,
-                          );
-                        }
-                      });
 
                       return MarkerLayer(
                         markers: [
                           Marker(
-                            point: LatLng(latLong.latitude, latLong.longitude),
-                            width: 20,
-                            height: 20,
+                            point: LatLng(
+                              location.latitude,
+                              location.longitude,
+                            ),
+                            width: 30,
+                            height: 30,
                             child: Container(
                               decoration: BoxDecoration(
                                 color: Colors.blue,
@@ -105,8 +174,13 @@ class _BoxMapPageState extends ConsumerState<BoxMapPage> with LoaderMessage {
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: Colors.white,
-                                  width: 2,
+                                  width: 3,
                                 ),
+                              ),
+                              child: const Icon(
+                                Icons.my_location,
+                                color: Colors.white,
+                                size: 16,
                               ),
                             ),
                           ),
@@ -118,19 +192,6 @@ class _BoxMapPageState extends ConsumerState<BoxMapPage> with LoaderMessage {
               ),
             ],
           ),
-
-          // Positioned(
-          //   bottom: 20,
-          //   right: 20,
-          //   child: FloatingActionButton(
-          //     mini: true,
-          //     onPressed: () {
-          //       final controller = ref.read(boxMapControllerProvider);
-          //       controller.centerOnUserLocation();
-          //     },
-          //     child: const Icon(Icons.my_location),
-          //   ),
-          // ),
         ],
       ),
     );

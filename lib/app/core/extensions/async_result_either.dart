@@ -35,4 +35,22 @@ extension AsyncResultEitherExtension<L extends AppException, R>
   Future<R> getOrThrow() {
     return then((result) => result.getOrThrow());
   }
+
+  AsyncResultEither<L, T> flatMap<T>(
+    AsyncResultEither<L, T> Function(R value) mapper,
+  ) async {
+    try {
+      final result = await this;
+
+      return result.when(
+        onSuccess: (value) => mapper(value),
+        onFailure: (error) => Future.value(Failure<L, T>(error)),
+      );
+    } catch (e, stackTrace) {
+      if (e is L) {
+        return Future.value(Failure<L, T>(e));
+      }
+      rethrow;
+    }
+  }
 }

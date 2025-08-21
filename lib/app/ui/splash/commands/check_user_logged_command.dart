@@ -16,11 +16,12 @@ class CheckUserLoggedCommand extends _$CheckUserLoggedCommand {
 
     state = AsyncLoading();
 
-    final result = await repository.userLogged().map((_) async {
-      await repository.getMe().map((_) async {
-        if (!ref.mounted) return;
-        state = AsyncData(true);
-      });
+    final result = await repository.userLogged().flatMap((_) async {
+      return await repository.getMe();
+    });
+
+    result.onSuccess((_) {
+      state = AsyncData(true);
     });
 
     result.onFailure((error) {
